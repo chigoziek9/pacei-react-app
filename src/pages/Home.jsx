@@ -106,7 +106,7 @@ export default function Home() {
               </div>
               <div className="pt-1">
                 <Link to="/about" className="inline-flex items-center gap-1.5 font-label text-label-lg text-forest hover:text-leaf transition-colors duration-state-change">
-                  <span>Read Our Story</span>
+                  <span>Read Our Storyyyyy</span>
                   <span className="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
                 </Link>
               </div>

@@ -1,13 +1,50 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 
+const mobileSections = [
+  {
+    key: 'about',
+    label: 'About',
+    to: '/about',
+    items: [
+      { label: 'Our Story', to: '/about#story' },
+      { label: 'Team & Board', to: '/about#team' },
+      { label: 'Governance', to: '/about#governance' },
+    ]
+  },
+  {
+    key: 'our-work',
+    label: 'Our Work',
+    to: '/our-work',
+    items: [
+      { label: 'Women & Girls Empowerment', to: '/our-work#women-girls' },
+      { label: 'Youth Development', to: '/our-work#youth' },
+      { label: 'Human Rights & GBV', to: '/our-work#gbv' },
+      { label: 'Environment & Climate', to: '/our-work#environment' },
+      { label: 'Inclusive Communities', to: '/our-work#communities' },
+    ],
+  },
+  {
+    key: 'impact',
+    label: 'Impact',
+    to: '/impact',
+    items: [
+      { label: 'Projects', to: '/impact#projects' },
+      { label: 'News & Events', to: '/impact#news' },
+      { label: 'Research & Reports', to: '/impact#research' },
+    ],
+  },
+];
+
 export default function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [openMobileGroup, setOpenMobileGroup] = useState(null);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
     setDrawerOpen(false);
+    setOpenMobileGroup(null);
   }, [location]);
 
   useEffect(() => {
@@ -15,6 +52,10 @@ export default function Navbar() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  const toggleMobileGroup = (key) => {
+    setOpenMobileGroup((prev) => (prev === key ? null : key));
+  };
 
   const navLinkClass = ({ isActive }) =>
     isActive
@@ -140,26 +181,52 @@ export default function Navbar() {
             </div>
             <nav aria-label="Mobile Navigation" className="flex flex-col gap-1 py-gutter-md flex-1">
               <NavLink to="/" end className={({ isActive }) => `px-3 py-2.5 rounded font-label text-label-lg ${isActive ? 'bg-secondary-container text-forest' : 'text-on-surface hover:bg-surface-container-low'}`}>Home</NavLink>
-              <div className="py-1">
-                <span className="px-3 py-1.5 block font-label text-label-sm text-on-surface-variant">About</span>
-                <Link to="/about#story" className="block px-6 py-2 font-body text-body-md text-on-surface hover:bg-surface-container-low rounded">Our Story</Link>
-                <Link to="/about#team" className="block px-6 py-2 font-body text-body-md text-on-surface hover:bg-surface-container-low rounded">Team &amp; Board</Link>
-                <Link to="/about#governance" className="block px-6 py-2 font-body text-body-md text-on-surface hover:bg-surface-container-low rounded">Governance</Link>
-              </div>
-              <div className="py-1">
-                <span className="px-3 py-1.5 block font-label text-label-sm text-on-surface-variant">Our Work</span>
-                <Link to="/our-work#women-girls" className="block px-6 py-2 font-body text-body-md text-on-surface hover:bg-surface-container-low rounded">Women &amp; Girls Empowerment</Link>
-                <Link to="/our-work#youth" className="block px-6 py-2 font-body text-body-md text-on-surface hover:bg-surface-container-low rounded">Youth Development</Link>
-                <Link to="/our-work#gbv" className="block px-6 py-2 font-body text-body-md text-on-surface hover:bg-surface-container-low rounded">Human Rights &amp; GBV</Link>
-                <Link to="/our-work#environment" className="block px-6 py-2 font-body text-body-md text-on-surface hover:bg-surface-container-low rounded">Environment &amp; Climate</Link>
-                <Link to="/our-work#communities" className="block px-6 py-2 font-body text-body-md text-on-surface hover:bg-surface-container-low rounded">Inclusive Communities</Link>
-              </div>
-              <div className="py-1">
-                <span className="px-3 py-1.5 block font-label text-label-sm text-on-surface-variant">Impact</span>
-                <Link to="/impact#projects" className="block px-6 py-2 font-body text-body-md text-on-surface hover:bg-surface-container-low rounded">Projects</Link>
-                <Link to="/impact#news" className="block px-6 py-2 font-body text-body-md text-on-surface hover:bg-surface-container-low rounded">News &amp; Events</Link>
-                <Link to="/impact#research" className="block px-6 py-2 font-body text-body-md text-on-surface hover:bg-surface-container-low rounded">Research &amp; Reports</Link>
-              </div>
+
+              {mobileSections.map((section) => {
+                const isOpen = openMobileGroup === section.key;
+                const isSectionActive = location.pathname.startsWith(section.to);
+                return (
+                  <div key={section.key} className="py-0.5">
+                    <div className={`flex items-center justify-between rounded ${isSectionActive ? 'bg-secondary-container/60 text-forest' : 'text-on-surface hover:bg-surface-container-low'}`}>
+                      <Link
+                        to={section.to}
+                        className="flex-1 px-3 py-2.5 font-label text-label-lg"
+                      >
+                        {section.label}
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => toggleMobileGroup(section.key)}
+                        aria-expanded={isOpen}
+                        aria-label={`Toggle ${section.label} submenu`}
+                        className="inline-flex items-center justify-center w-10 h-10 mr-1 rounded text-on-surface-variant hover:text-forest hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
+                      >
+                        <span
+                          className={`material-symbols-outlined text-xl transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                          aria-hidden="true"
+                        >
+                          expand_more
+                        </span>
+                      </button>
+                    </div>
+
+                    {isOpen && (
+                      <div className="mt-1 ml-3 pl-3 border-l border-outline-variant flex flex-col gap-0.5">
+                        {section.items.map((item) => (
+                          <Link
+                            key={item.to}
+                            to={item.to}
+                            className="block px-3 py-2 rounded font-body text-body-md text-on-surface hover:bg-surface-container-low hover:text-forest"
+                          >
+                            {item.label}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
               <NavLink to="/get-involved" className={({ isActive }) => `px-3 py-2.5 rounded font-label text-label-lg ${isActive ? 'bg-secondary-container text-forest' : 'text-on-surface hover:bg-surface-container-low'}`}>Get Involved</NavLink>
               <NavLink to="/contact" className={({ isActive }) => `px-3 py-2.5 rounded font-label text-label-lg ${isActive ? 'bg-secondary-container text-forest' : 'text-on-surface hover:bg-surface-container-low'}`}>Contact</NavLink>
             </nav>
